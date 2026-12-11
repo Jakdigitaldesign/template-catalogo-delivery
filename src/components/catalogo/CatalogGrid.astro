@@ -1,0 +1,242 @@
+---
+import type { Product, ProductVariation, SiteConfig } from '../../types';
+import CatalogProductCard from './CatalogProductCard.astro';
+import CatalogHero from './CatalogHero.astro';
+import CatalogStoreInfo from './CatalogStoreInfo.astro';
+
+interface Props {
+  products: Product[];
+  config: SiteConfig;
+  banner?: SiteConfig['banner'];
+}
+
+const { products, config, banner } = Astro.props;
+
+const normalizedProducts = products.map((product) => {
+  const variations: ProductVariation[] = product.variations && product.variations.length > 0
+    ? product.variations
+    : (product.sizes || []).map(s => ({ name: s, price: product.price, image: product.image }));
+
+  return {
+    ...product,
+    variations,
+    initialVariation: variations[0] || { name: 'Padrão', price: product.price, image: product.image }
+  };
+});
+
+const categories = ['Todos', ...Array.from(new Set(products.map(p => p.category).filter(Boolean)))];
+---
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<div id="catalog-grid-wrapper" class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-7 pb-8 font-sans antialiased">
+  
+  <div id="catalog-grid-stage" class="w-full">
+    
+    <!-- Hero / Banner Destaque + Barra de Categorias -->
+    <CatalogHero 
+      config={config} 
+      banner={banner || config.banner} 
+      categories={categories} 
+    />
+
+    <!-- Grade Responsiva de Produtos -->
+    <section id="catalog-grid-section" class="scroll-mt-24">
+      <div id="catalog-products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6 w-full items-stretch">
+        {normalizedProducts.map((product, index) => (
+          <CatalogProductCard product={product} index={index} />
+        ))}
+      </div>
+
+      <!-- Mensagem caso a categoria não tenha itens -->
+      <div id="catalog-empty-state" class="hidden py-16 text-center bg-brand-card rounded-2xl border border-dashed border-brand-border mt-6">
+        <p class="font-serif text-xl text-brand-ink-muted">Nenhum item encontrado nesta categoria.</p>
+      </div>
+    </section>
+
+    <!-- Seção Inferior: Mapa, WhatsApp e Formas de Pagamento -->
+    <CatalogStoreInfo config={config} />
+    
+  </div>
+</div>
+
+<script>
+  import { addToCart } from '../../scripts/cartStore';
+
+  function initCatalogGrid() {
+    const stage = document.getElementById('catalog-grid-stage');
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.catalog-item'));
+    const categoryBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category-btn]'));
+    const filterBadge = document.getElementById('catalog-filter-badge');
+    const emptyState = document.getElementById('catalog-empty-state');
+    const gridSection = document.getElementById('catalog-grid-section');
+
+    if (!stage || items.length === 0) return;
+
+    let currentCategory = 'all';
+
+    function renderGrid() {
+      let visibleCount = 0;
+
+      items.forEach(item => {
+        const match =
+          currentCategory === 'all' ||
+          item.dataset.category?.toLowerCase() === currentCategory.toLowerCase();
+
+        if (match) {
+          item.classList.remove('hidden');
+          item.classList.add('flex');
+          visibleCount++;
+        } else {
+          item.classList.add('hidden');
+          item.classList.remove('flex');
+        }
+      });
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+
+      if (filterBadge) {
+        filterBadge.textContent = currentCategory === 'all'
+          ? `Todos os itens (${visibleCount})`
+          : `${currentCategory} (${visibleCount})`;
+      }
+    }
+
+    // Filtro por Categoria
+    categoryBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCategory = btn.getAttribute('data-category-btn') || 'all';
+
+        categoryBtns.forEach(b => {
+          b.dataset.active = 'false';
+          b.className = 'shrink-0 px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer border bg-brand-card text-brand-ink-muted border-brand-border hover:border-brand-ink-muted hover:text-brand-ink';
+        });
+
+        btn.dataset.active = 'true';
+        btn.className = 'shrink-0 px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer border bg-brand-dark text-brand-dark-text border-brand-dark shadow-sm';
+
+        renderGrid();
+      });
+    });
+
+    // CTA do Hero rola para a grade
+    document.getElementById('hero-explore-btn')?.addEventListener('click', () => {
+      gridSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Botão inferior volta ao topo
+    document.getElementById('scroll-top-btn')?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Variação via botões (lógica original)
+    stage.addEventListener('click', (e) => {
+      const varBtn = (e.target as HTMLElement).closest('[data-var-btn]') as HTMLButtonElement | null;
+      if (!varBtn) return;
+      const card = varBtn.closest('.catalog-item') as HTMLElement;
+      if (!card) return;
+
+      card.querySelectorAll('[data-var-btn]').forEach(b => {
+        (b as HTMLElement).className = 'px-2 py-0.5 text-[10px] sm:text-[11px] font-medium tracking-wide rounded border transition-all cursor-pointer truncate max-w-full bg-brand-card text-brand-ink-muted border-brand-border hover:border-brand-ink-muted';
+        (b as HTMLElement).style.backgroundColor = '';
+      });
+      
+      varBtn.className = 'px-2 py-0.5 text-[10px] sm:text-[11px] font-medium tracking-wide rounded border transition-all cursor-pointer truncate max-w-full border-transparent text-brand-dark-text shadow-xs';
+      varBtn.style.backgroundColor = 'var(--brand-dark)';
+
+      const price = Number(varBtn.dataset.varPrice);
+      const priceEl = card.querySelector('[data-item-price]');
+      if (priceEl && !isNaN(price)) priceEl.textContent = `R$ ${price.toFixed(2).replace('.', ',')}`;
+
+      const imgUrl = varBtn.dataset.varImage;
+      const imgEl = card.querySelector('[data-item-image]') as HTMLImageElement | null;
+      if (imgEl && imgUrl) imgEl.src = imgUrl;
+
+      const selectEl = card.querySelector('[data-var-select]') as HTMLSelectElement | null;
+      if (selectEl && varBtn.dataset.varIdx) selectEl.value = varBtn.dataset.varIdx;
+    });
+
+    // Variação via Select (lógica original)
+    stage.addEventListener('change', (e) => {
+      const select = (e.target as HTMLElement).closest('[data-var-select]') as HTMLSelectElement | null;
+      if (!select) return;
+      const card = select.closest('.catalog-item') as HTMLElement;
+      if (!card) return;
+
+      const opt = select.options[select.selectedIndex];
+      if (!opt) return;
+
+      const price = Number(opt.dataset.varPrice);
+      const priceEl = card.querySelector('[data-item-price]');
+      if (priceEl && !isNaN(price)) priceEl.textContent = `R$ ${price.toFixed(2).replace('.', ',')}`;
+
+      const imgUrl = opt.dataset.varImage;
+      const imgEl = card.querySelector('[data-item-image]') as HTMLImageElement | null;
+      if (imgEl && imgUrl) imgEl.src = imgUrl;
+
+      const targetBtn = card.querySelector(`[data-var-btn][data-var-idx="${select.value}"]`) as HTMLButtonElement | null;
+      if (targetBtn) {
+        card.querySelectorAll('[data-var-btn]').forEach(b => {
+          (b as HTMLElement).className = 'px-2 py-0.5 text-[10px] sm:text-[11px] font-medium tracking-wide rounded border transition-all cursor-pointer truncate max-w-full bg-brand-card text-brand-ink-muted border-brand-border hover:border-brand-ink-muted';
+          (b as HTMLElement).style.backgroundColor = '';
+        });
+        targetBtn.className = 'px-2 py-0.5 text-[10px] sm:text-[11px] font-medium tracking-wide rounded border transition-all cursor-pointer truncate max-w-full border-transparent text-brand-dark-text shadow-xs';
+        targetBtn.style.backgroundColor = 'var(--brand-dark)';
+      }
+    });
+
+    // Adicionar ao Carrinho (lógica original)
+    stage.addEventListener('click', (e) => {
+      const addBtn = (e.target as HTMLElement).closest('[data-btn-add-cart]') as HTMLButtonElement | null;
+      if (!addBtn) return;
+      const card = addBtn.closest('.catalog-item') as HTMLElement;
+      if (!card) return;
+
+      const rawPayload = card.dataset.productPayload;
+      if (!rawPayload) return;
+
+      try {
+        const product = JSON.parse(decodeURIComponent(rawPayload));
+        const select = card.querySelector('[data-var-select]') as HTMLSelectElement | null;
+        const activeVarBtn = card.querySelector('[data-var-btn].border-transparent') as HTMLElement | null;
+
+        let selectedVariation = product.initialVariation?.name || 'Padrão';
+        let finalPrice = product.price;
+        let finalImage = product.image;
+
+        if (select && select.offsetParent !== null) {
+          const opt = select.options[select.selectedIndex];
+          if (opt) {
+            selectedVariation = opt.dataset.varName || selectedVariation;
+            finalPrice = Number(opt.dataset.varPrice) || finalPrice;
+            finalImage = opt.dataset.varImage || finalImage;
+          }
+        } else if (activeVarBtn) {
+          selectedVariation = activeVarBtn.dataset.varName || selectedVariation;
+          finalPrice = Number(activeVarBtn.dataset.varPrice) || finalPrice;
+          finalImage = activeVarBtn.dataset.varImage || finalImage;
+        }
+
+        addToCart(product, selectedVariation, finalPrice, finalImage, 1);
+
+        const btnSpan = addBtn.querySelector('span');
+        if (btnSpan) {
+          const originalText = btnSpan.textContent;
+          btnSpan.textContent = 'Adicionado';
+          setTimeout(() => { btnSpan.textContent = originalText; }, 700);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    renderGrid();
+  }
+
+  initCatalogGrid();
+  document.addEventListener('astro:page-load', initCatalogGrid);
+</script>

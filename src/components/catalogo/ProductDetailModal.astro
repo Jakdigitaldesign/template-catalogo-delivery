@@ -3,55 +3,64 @@
 
 <div 
   id="product-detail-modal" 
-  class="fixed inset-0 z-50 invisible opacity-0 pointer-events-none transition-all duration-300 font-sans flex items-center justify-center p-3 sm:p-6"
+  class="fixed inset-0 z-50 invisible opacity-0 pointer-events-none transition-all duration-300 font-sans antialiased flex items-center justify-center p-3 sm:p-6"
 >
   <!-- Backdrop Blur -->
-  <div id="detail-modal-backdrop" class="absolute inset-0 bg-[#121110]/60 backdrop-blur-sm cursor-pointer transition-opacity"></div>
+  <div id="detail-modal-backdrop" class="absolute inset-0 bg-black/55 backdrop-blur-md cursor-pointer transition-opacity"></div>
 
   <!-- Cartão do Modal -->
-  <div id="detail-modal-card" class="relative bg-[#FAF9F5] w-full max-w-lg rounded-2xl shadow-[0_20px_50px_rgba(20,15,10,0.3)] border border-[#E8E4DA] overflow-hidden z-10 transform scale-95 transition-transform duration-300 max-h-[92vh] flex flex-col">
+  <div id="detail-modal-card" class="relative bg-brand-card w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-[0_32px_80px_-15px_rgba(15,12,10,0.38)] border border-brand-border overflow-hidden z-10 transform scale-95 transition-transform duration-300 max-h-[92vh] flex flex-col">
     
     <!-- Imagem em Destaque -->
-    <div class="relative w-full aspect-video sm:aspect-16/10 bg-[#ECE8DE] shrink-0 overflow-hidden">
-      <img id="detail-modal-img" src="" alt="" class="w-full h-full object-cover filter contrast-[1.02]" />
+    <div class="relative w-full aspect-4/3 sm:aspect-16/10 bg-brand-muted border-b border-brand-border shrink-0 overflow-hidden">
+      <img id="detail-modal-img" src="" alt="" class="w-full h-full object-cover" />
       
       <button 
         id="detail-modal-close" 
         type="button" 
-        class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer text-sm"
+        class="group absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-brand-card/90 hover:bg-brand-dark text-brand-ink hover:text-brand-dark-text backdrop-blur-md border border-brand-border flex items-center justify-center transition-all duration-200 shadow-sm cursor-pointer"
         aria-label="Fechar modal"
       >
-        ✕
+        <svg class="w-4 h-4 stroke-[1.8] transition-transform duration-300 group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
       </button>
 
-      <span id="detail-modal-badge" class="hidden absolute bottom-3 left-3 text-[8px] uppercase tracking-[0.15em] font-medium px-2.5 py-1 rounded-full bg-[#1A1918] text-[#FAF8F5]"></span>
+      <span 
+        id="detail-modal-badge" 
+        class="hidden absolute top-3.5 left-3.5 text-[9px] uppercase tracking-[0.16em] font-semibold px-3 py-1 rounded-full bg-brand-accent text-brand-accent-text backdrop-blur-md shadow-xs"
+      ></span>
     </div>
 
     <!-- Conteúdo -->
-    <div class="p-5 sm:p-6 overflow-y-auto flex-1">
-      <span id="detail-modal-category" class="text-[9px] uppercase tracking-[0.25em] font-mono text-[#8C827A] block mb-1"></span>
-      <h3 id="detail-modal-title" class="font-serif text-xl sm:text-2xl text-[#1A1918] font-normal tracking-tight mb-2"></h3>
+    <div class="p-6 sm:p-7 overflow-y-auto flex-1">
+      <span id="detail-modal-category" class="text-[10px] uppercase tracking-[0.2em] font-semibold text-brand-ink-muted block mb-1.5"></span>
+      <h3 id="detail-modal-title" class="font-serif text-2xl sm:text-[28px] text-brand-ink font-normal tracking-[-0.01em] leading-[1.15] mb-4"></h3>
       
       <!-- Descrição -->
-      <div class="border-t border-[#ECE7DF] pt-2.5 mb-4">
-        <span class="text-[9px] font-mono uppercase tracking-[0.2em] text-[#A69E94] block mb-1">Composição</span>
-        <p id="detail-modal-desc" class="text-xs sm:text-[13px] text-[#524D48] font-light leading-relaxed"></p>
+      <div class="border-t border-brand-border pt-3.5 mb-5">
+        <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-ink-muted block mb-1.5">
+          Detalhes & Composição
+        </span>
+        <p id="detail-modal-desc" class="text-[13px] sm:text-sm text-brand-ink-muted font-light leading-relaxed"></p>
       </div>
 
       <!-- Área de Variações -->
-      <div id="detail-modal-variations-section" class="hidden border-t border-[#ECE7DF] pt-3">
-        <span class="text-[9px] font-mono uppercase tracking-[0.2em] text-[#A69E94] block mb-2">
-          Escolha uma Opção:
+      <div id="detail-modal-variations-section" class="hidden border-t border-brand-border pt-4">
+        <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-ink-muted block mb-2.5">
+          Escolha uma Opção
         </span>
         <div id="detail-modal-variations-list" class="flex flex-wrap gap-2"></div>
       </div>
     </div>
 
     <!-- Barra de Rodapé Fixa com Preço e Ação -->
-    <div class="p-4 sm:p-5 bg-[#F4F1EA] border-t border-[#E8E4DA] flex items-center justify-between gap-3 shrink-0">
-      <div>
-        <span class="block text-[8px] uppercase tracking-[0.2em] text-[#8C827A] font-mono">Valor Total</span>
-        <span id="detail-modal-price" class="font-serif text-lg sm:text-xl font-bold text-[#1A1918]">
+    <div class="px-6 sm:px-7 py-4 sm:py-5 bg-brand-muted border-t border-brand-border flex items-center justify-between gap-4 shrink-0">
+      <div class="leading-none">
+        <span class="block text-[9px] uppercase tracking-[0.18em] text-brand-ink-muted font-semibold mb-1">
+          Valor Total
+        </span>
+        <span id="detail-modal-price" class="font-sans text-xl sm:text-[22px] font-semibold text-brand-ink tracking-tight tabular-nums block">
           R$ 0,00
         </span>
       </div>
@@ -59,7 +68,7 @@
       <button 
         id="detail-modal-add-btn"
         type="button" 
-        class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 bg-[#1A1918] text-[#FAF9F5] text-[10px] font-medium tracking-[0.2em] uppercase rounded-xl hover:bg-[#2E2A27] transition-all cursor-pointer shadow-xs active:scale-95"
+        class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 bg-brand-dark hover:opacity-90 text-brand-dark-text text-[11px] font-semibold tracking-[0.16em] uppercase rounded-full transition-all duration-200 cursor-pointer shadow-md active:scale-95 shrink-0"
       >
         <span>Adicionar à Sacola</span>
         <svg class="w-3.5 h-3.5 stroke-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,9 +124,9 @@
         const buttons = varList.querySelectorAll('button');
         buttons.forEach((btn, bIdx) => {
           if (bIdx === idx) {
-            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium border bg-[#1A1918] text-[#FAF8F5] border-[#1A1918] shadow-xs transition-all';
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold border bg-brand-dark text-brand-dark-text border-brand-dark shadow-xs transition-all cursor-pointer';
           } else {
-            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium border bg-white text-[#524D48] border-[#DFDBD3] hover:border-[#8C827A] transition-all';
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-medium border bg-brand-surface text-brand-ink-muted border-brand-border hover:border-brand-ink-muted hover:text-brand-ink transition-all cursor-pointer';
           }
         });
       }
@@ -130,7 +139,7 @@
       selectedVariationIndex = 0;
 
       if (titleEl) titleEl.textContent = product.name;
-      if (descEl) descEl.textContent = product.description || 'Produto artesanal preparado com ingredientes selecionados.';
+      if (descEl) descEl.textContent = product.description || 'Item selecionado especialmente para o nosso catálogo.';
       if (catEl) catEl.textContent = product.category || '';
       
       if (badgeEl) {
@@ -152,7 +161,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           const vPrice = v.price ?? product.price;
-          btn.innerHTML = `${v.name} <span class="opacity-75 font-mono text-[10px] ml-1">R$ ${vPrice.toFixed(2).replace('.', ',')}</span>`;
+          btn.innerHTML = `${v.name} <span class="opacity-75 font-normal text-[11px] tabular-nums ml-1.5">R$ ${vPrice.toFixed(2).replace('.', ',')}</span>`;
           btn.addEventListener('click', () => updateSelectedVariation(vIdx));
           varList.appendChild(btn);
         });
@@ -179,7 +188,6 @@
       }, 200);
     }
 
-    // Abertura do modal
     document.addEventListener('click', (e) => {
       const trigger = (e.target as HTMLElement).closest('[data-open-modal-btn], [data-open-desc-btn], [data-open-modal-trigger]');
       if (!trigger) return;
@@ -203,7 +211,6 @@
       }
     });
 
-    // CLIQUE NO BOTÃO ADICIONAR DO MODAL
     addBtn?.addEventListener('click', () => {
       if (!currentProduct) return;
 
@@ -219,7 +226,6 @@
       const varImg = selectedVar?.image || currentProduct.image;
 
       if (currentCardEl) {
-        // 1. Sincroniza o select oculto (tanto selectedIndex quanto atributo HTML selected)
         const selectEl = currentCardEl.querySelector('select[data-var-select]') as HTMLSelectElement | null;
         if (selectEl) {
           Array.from(selectEl.options).forEach((opt, idx) => {
@@ -236,7 +242,6 @@
           selectEl.dispatchEvent(new Event('change', { bubbles: true }));
         }
 
-        // 2. Dispara o clique no botão espelho [data-var-btn] correspondente (caso o script ouça o botão)
         const targetVarBtn = currentCardEl.querySelector(`[data-var-btn][data-var-idx="${selectedVariationIndex}"]`) as HTMLButtonElement | null;
         if (targetVarBtn) {
           const allBtns = currentCardEl.querySelectorAll('[data-var-btn]');
@@ -249,7 +254,6 @@
           targetVarBtn.click();
         }
 
-        // 3. Atualiza os datasets no card e no botão
         currentCardEl.dataset.selectedSize = varName;
         currentCardEl.dataset.unitPrice = String(varPrice);
         currentCardEl.dataset.selectedImage = varImg;
@@ -259,13 +263,10 @@
           realAddBtn.dataset.selectedSize = varName;
           realAddBtn.dataset.unitPrice = String(varPrice);
           realAddBtn.dataset.selectedImage = varImg;
-
-          // 4. Aciona a adição no carrinho
           realAddBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
         }
       }
 
-      // Feedback visual e fecha modal
       const originalHtml = addBtn.innerHTML;
       addBtn.innerHTML = `<span>Adicionado ✓</span>`;
       setTimeout(() => {

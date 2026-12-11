@@ -1,29 +1,67 @@
 @import "tailwindcss";
 
-@theme {
-  /* Mapeia as classes do Tailwind (ex: bg-brand-primary, text-brand-surface) */
-  /* para as variáveis que o preset do cliente vai injetar */
-  --color-brand-primary: var(--brand-primary, #8343c3);
-  --color-brand-primary-hover: var(--brand-primary-hover, #a855f7);
-  --color-brand-accent: var(--brand-accent, rgba(168, 85, 247, 0.15));
-  --color-brand-accent-text: var(--brand-accent-text, #f8f6fc);
-  --color-brand-dark: var(--brand-dark, #1a1422);
-  --color-brand-surface: var(--brand-surface, #09070c);
-  
-  /* Tipografia */
-  --font-sans: "Inter", "Segoe UI", sans-serif;
-  --font-display: "Sora", "Segoe UI", sans-serif;
+/* ==========================================================================
+   🎨 PALETA DO CLIENTE (Edite apenas este bloco para personalizar a loja)
+   ========================================================================== */
+:root {
+  /* Fundos e Superfícies */
+  --brand-surface: #F7F5F0;              /* Fundo principal da página */
+  --brand-card: #FCFBFA;                 /* Fundo dos cards, header e modais */
+  --brand-muted: #F3F0EA;                /* Áreas secundárias (rodapé de modal, ícones) */
+  --brand-border: #E6E2DA;               /* Bordas e divisores sutis */
+
+  /* Textos */
+  --text: #171615;                       /* Texto principal e títulos */
+  --text-muted: #6E675F;                 /* Subtítulos, descrições e categorias */
+
+  /* Cor Principal e Destaques da Marca */
+  --brand-primary: #C5A880;              /* Detalhes, badges e pontos de destaque */
+  --brand-primary-hover: #B09166;        /* Hover do destaque */
+  --brand-accent: #E8DEC8;               /* Fundo de tags/selos (ex: "Mais Pedida") */
+  --brand-accent-text: #171615;          /* Texto dentro das tags/selos */
+
+  /* Botões Principais e Contrastes Fortes */
+  --brand-dark: #171615;                 /* Fundo dos botões ("Adicionar", "Sacola", "Checkout") */
+  --brand-dark-text: #FAF9F6;            /* Texto dentro dos botões principais */
 }
 
-/* Regras base globais unificadas */
+/* ==========================================================================
+   ⚙️ MAPEAMENTO TAILWIND v4 (Gera classes como bg-brand-card, text-brand-ink)
+   ========================================================================== */
+@theme inline {
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-card: var(--brand-card);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-border: var(--brand-border);
+
+  --color-brand-ink: var(--text);
+  --color-brand-ink-muted: var(--text-muted);
+
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-text: var(--brand-accent-text);
+
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-dark-text: var(--brand-dark-text);
+
+  /* Tipografia Editorial Universal (Comida & Moda) */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+}
+
+/* ==========================================================================
+   🧱 REGRAS BASE GLOBAIS
+   ========================================================================== */
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: var(--brand-surface, #09070c);
-    color: var(--text, #f8f6fc);
+    background-color: var(--brand-surface);
+    color: var(--text);
     font-family: var(--font-sans);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
@@ -32,11 +70,20 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand-primary, #a855f7);
+    outline: 2px solid var(--brand-primary);
     outline-offset: 3px;
   }
+}
+
+/* Utilitário para barra de categorias horizontal */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

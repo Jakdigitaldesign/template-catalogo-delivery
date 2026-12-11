@@ -1,0 +1,157 @@
+---
+import type { SiteConfig } from '../../types';
+
+interface Props {
+  config: SiteConfig;
+}
+
+const { config } = Astro.props;
+const whatsapp = config.socials?.whatsapp || config.whatsappNumber;
+const cleanPhone = whatsapp ? whatsapp.replace(/\D/g, '') : '';
+
+const address = config.contact?.address;
+const encodedAddress = address ? encodeURIComponent(address) : null;
+const mapEmbedUrl = encodedAddress 
+  ? `https://maps.google.com/maps?q=${encodedAddress}&t=&z=15&ie=UTF8&iwloc=&output=embed`
+  : null;
+const mapExternalUrl = encodedAddress 
+  ? `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`
+  : null;
+
+const paymentMethodLabels: Record<string, string> = {
+  pix: 'PIX',
+  credit_card: 'CRÉDITO',
+  debit_card: 'DÉBITO',
+  money: 'DINHEIRO',
+  cartao: 'CARTÃO',
+};
+
+const acceptedPayments = config.paymentMethods && config.paymentMethods.length > 0
+  ? config.paymentMethods.map(m => paymentMethodLabels[m.toLowerCase()] || m.toUpperCase())
+  : ['PIX', 'CRÉDITO', 'DÉBITO', 'DINHEIRO'];
+---
+
+<section id="catalog-store-info" class="mt-14 sm:mt-20 pt-10 border-t border-brand-border">
+  
+  <div id="store-contact-card" class="bg-brand-card rounded-3xl p-5 sm:p-8 lg:p-10 border border-brand-border shadow-[0_10px_35px_-15px_rgba(20,18,15,0.06)]">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
+      
+      <!-- Coluna Esquerda: Informações, Pagamento e WhatsApp -->
+      <div class={`${mapEmbedUrl ? 'lg:col-span-5' : 'lg:col-span-12'} flex flex-col justify-between`}>
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-ink-muted">
+            Atendimento & Retirada
+          </span>
+          <h3 class="font-serif text-2xl sm:text-3xl text-brand-ink font-normal tracking-tight mt-1.5 mb-5">
+            Onde nos Encontrar
+          </h3>
+
+          <div class="space-y-4 text-xs sm:text-sm text-brand-ink-muted">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-brand-muted flex items-center justify-center shrink-0 text-brand-ink mt-0.5">
+                <svg class="w-4 h-4 stroke-[1.7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                </svg>
+              </div>
+              <div>
+                <span class="block text-[10px] uppercase tracking-[0.16em] text-brand-ink-muted font-semibold mb-0.5">Endereço</span>
+                <p class="text-brand-ink leading-relaxed font-normal">
+                  {address || "Atendimento sob demanda / Delivery"}
+                </p>
+              </div>
+            </div>
+
+            {config.contact?.businessHours && (
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-brand-muted flex items-center justify-center shrink-0 text-brand-ink mt-0.5">
+                  <svg class="w-4 h-4 stroke-[1.7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="block text-[10px] uppercase tracking-[0.16em] text-brand-ink-muted font-semibold mb-0.5">Horários</span>
+                  <p class="text-brand-ink leading-relaxed font-normal">
+                    {config.contact.businessHours}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <!-- Formas de Pagamento -->
+          <div class="mt-6 pt-5 border-t border-brand-border">
+            <span class="block text-[10px] uppercase tracking-[0.16em] text-brand-ink-muted font-semibold mb-2.5">
+              Formas de Pagamento
+            </span>
+            <div class="flex flex-wrap gap-1.5">
+              {acceptedPayments.map((method) => (
+                <span class="px-2.5 py-1 rounded-md bg-brand-muted text-brand-ink text-[10px] font-semibold tracking-widest uppercase border border-brand-border">
+                  {method}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <!-- Botão WhatsApp -->
+        {cleanPhone && (
+          <div class="mt-7 pt-5 border-t border-brand-border">
+            <a 
+              href={`https://wa.me/${cleanPhone}`} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="group inline-flex items-center justify-center gap-2.5 w-full py-3.5 px-6 text-center bg-brand-dark hover:opacity-90 text-brand-dark-text text-[11px] font-semibold tracking-[0.18em] uppercase rounded-full transition-all duration-200 shadow-sm active:scale-[0.99]"
+            >
+              <svg 
+                class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                stroke-width="1.8" 
+                stroke-linecap="round" 
+                stroke-linejoin="round"
+              >
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+              <span>Conversar no WhatsApp</span>
+            </a>
+          </div>
+        )}
+      </div>
+
+      <!-- Coluna Direita: Mapa -->
+      {mapEmbedUrl && (
+        <div class="lg:col-span-7 flex flex-col">
+          <div class="relative w-full h-60 sm:h-72 lg:h-full lg:min-h-75 rounded-2xl overflow-hidden border border-brand-border bg-brand-muted">
+            <iframe
+              src={mapEmbedUrl}
+              width="100%"
+              height="100%"
+              style="border:0;"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              class="opacity-95 contrast-[0.96] hover:opacity-100 transition-opacity"
+              title="Localização no Google Maps"
+            ></iframe>
+
+            {mapExternalUrl && (
+              <a 
+                href={mapExternalUrl} 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                class="absolute bottom-3.5 right-3.5 px-3.5 py-2 rounded-full bg-brand-card/95 backdrop-blur-md text-brand-ink border border-brand-border shadow-md text-[10px] font-semibold uppercase tracking-[0.14em] hover:bg-brand-dark hover:text-brand-dark-text transition-all inline-flex items-center gap-1.5"
+              >
+                <span>Abrir rota no Maps</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+    </div>
+  </div>
+
+</section>

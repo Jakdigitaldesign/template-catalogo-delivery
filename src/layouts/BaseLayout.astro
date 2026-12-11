@@ -24,22 +24,11 @@ const {
   canonicalUrl = Astro.url.href
 } = Astro.props;
 
-const { theme } = config;
 const siteUrl = Astro.site ? new URL(image, Astro.site).href : new URL(image, Astro.url.origin).href;
 ---
 
 <!doctype html>
-<html 
-  lang="pt-BR"
-  style={`
-    --brand-primary: ${theme.primary};
-    --brand-primary-hover: ${theme.primaryHover};
-    --brand-accent: ${theme.accent};
-    --brand-accent-text: ${theme.accentText};
-    --brand-dark: ${theme.dark};
-    --brand-surface: ${theme.surface};
-  `}
->
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -67,25 +56,26 @@ const siteUrl = Astro.site ? new URL(image, Astro.site).href : new URL(image, As
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fontes Globais (Plus Jakarta Sans + Cormorant Garamond) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   
-  <!-- Fundo contínuo #F7F6F2, sem o justify-between que esticava os espaços -->
-   <body class="bg-[#F7F6F2] text-gray-800 min-h-dvh flex flex-col selection:bg-brand-accent selection:text-brand-accentText relative pb-28 sm:pb-4 overflow-x-hidden">
+  <body class="bg-brand-surface text-brand-ink min-h-dvh flex flex-col selection:bg-brand-accent selection:text-brand-accent-text relative pb-28 sm:pb-4 overflow-x-hidden antialiased">
     
     <Header config={config} />
 
-    <!-- main flex-grow normal permitindo scroll natural -->
-    <main class="grow w-full flex flex-col justify-center pt-1 sm:pt-2 relative">
-      <div class="absolute inset-0 bg-radial from-amber-500/3 via-transparent to-transparent pointer-events-none"></div>
+    <!-- Conteúdo principal com fluxo natural a partir do topo -->
+    <main class="grow w-full flex flex-col pt-1 sm:pt-2 relative">
+      <div class="absolute inset-0 bg-radial from-brand-primary/4 via-transparent to-transparent pointer-events-none"></div>
       <slot />
     </main>
 
     <CartDrawer config={config} />
     <CheckoutModal whatsappNumber={config.whatsappNumber} />
-      <ProductDetailModal />
+    <ProductDetailModal />
 
     <script is:inline>
       document.addEventListener('DOMContentLoaded', () => {
