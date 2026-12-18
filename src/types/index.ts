@@ -104,7 +104,7 @@ export interface SiteConfig {
   instagramUrl?: string;
   whatsappNumber: string;
   shippingNotice?: string;
-  theme: SiteTheme;
+  
   banner: {
     badge?: string;
     title?: string;

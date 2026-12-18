@@ -7,15 +7,6 @@ export const siteConfig: SiteConfig = {
   tagline: "Pizzaria Artesanal no Forno a Lenha",
   whatsappNumber: "5541984940848",
   shippingNotice: "Entregas expressas em até 45 minutos no seu bairro",
-  // Mantido caso types/index.ts exija; as cores reais vêm do src/styles/global.css
-  theme: {
-    primary: "#C5A880",
-    primaryHover: "#B09166",
-    accent: "#E8DEC8",
-    accentText: "#171615",
-    dark: "#171615",
-    surface: "#F7F5F0",
-  },
   paymentMethods: ["pix", "credit_card", "debit_card", "money"],
   trustBadges: [
     {
@@ -34,7 +25,7 @@ export const siteConfig: SiteConfig = {
     title: "Massa fermentada 48h com ingredientes importados.",
     description:
       "Escolha seus sabores favoritos e faça seu pedido direto na cozinha.",
-    images: ["/images/banner.jpg"],
+    images: ["/images/hero.webp"],
     autoplayInterval: 4500,
   },
   contact: {
