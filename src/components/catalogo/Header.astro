@@ -28,9 +28,25 @@ const restWords = nameParts.slice(1).join(' ');
             class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         </div>
-      ) : (
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-brand-dark text-brand-dark-text flex items-center justify-center font-serif text-lg sm:text-xl font-medium tracking-wider shadow-xs shrink-0">
-          {config.name.charAt(0)}
+       ) : (
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-brand-dark text-brand-dark-text flex items-center justify-center shadow-xs shrink-0 ring-1 ring-brand-border/20 transition-transform duration-300 group-hover:scale-[1.03]">
+          <svg 
+            class="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[1.5]" 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            stroke="currentColor" 
+            stroke-linecap="round" 
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            {/* Arco externo do forno */}
+            <path d="M4 18V12a8 8 0 0 1 16 0v6" />
+            {/* Base do forno */}
+            <path d="M2.5 18h19" />
+            {/* Boca do forno / Chama estilizada */}
+            <path d="M8.5 18v-3a3.5 3.5 0 0 1 7 0v3" />
+            <path d="M12 12.5c0 0 1.5 1.3 1.5 2.5a1.5 1.5 0 0 1-3 0c0-1.2 1.5-2.5 1.5-2.5z" fill="currentColor" stroke="none" opacity="0.85" />
+          </svg>
         </div>
       )}
 
@@ -44,17 +60,7 @@ const restWords = nameParts.slice(1).join(' ');
           )}
         </h1>
         
-        <div class="flex items-center gap-1.5 mt-1.5">
-          <span class="relative flex h-1.5 w-1.5 shrink-0">
-            {status.isOpen && (
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4B8B60] opacity-45"></span>
-            )}
-            <span class={`relative inline-flex rounded-full h-1.5 w-1.5 ${status.isOpen ? 'bg-[#4B8B60]' : 'bg-brand-ink-muted/60'}`}></span>
-          </span>
-          <span class={`text-[10px] tracking-[0.12em] uppercase truncate ${status.isOpen ? 'text-[#4B8B60] font-semibold' : 'text-brand-ink-muted font-medium'}`}>
-            {status.message}
-          </span>
-        </div>
+        
       </div>
     </a>
 
